@@ -3,8 +3,8 @@ if (yearEl) {
   yearEl.textContent = new Date().getFullYear();
 }
 
-/* Theme toggle */
-const themeToggle = document.getElementById("themeToggle");
+/* Theme toggle (navbar on desktop, overlay menu on mobile) */
+const themeToggles = [...document.querySelectorAll(".theme-toggle")];
 const root = document.documentElement;
 
 const applyTheme = (theme) => {
@@ -13,22 +13,22 @@ const applyTheme = (theme) => {
   } else {
     root.removeAttribute("data-theme");
   }
-  if (themeToggle) {
-    themeToggle.setAttribute("aria-pressed", String(theme === "light"));
-    themeToggle.setAttribute("aria-label", theme === "light" ? "Switch to dark mode" : "Switch to light mode");
-  }
+  themeToggles.forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(theme === "light"));
+    btn.setAttribute("aria-label", theme === "light" ? "Switch to dark mode" : "Switch to light mode");
+  });
 };
 
 const savedTheme = preferenceStorage.getItem("theme");
 const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
 applyTheme(savedTheme || (prefersLight ? "light" : "dark"));
 
-themeToggle?.addEventListener("click", () => {
+themeToggles.forEach((btn) => btn.addEventListener("click", () => {
   const isLight = root.hasAttribute("data-theme");
   const newTheme = isLight ? "dark" : "light";
   applyTheme(newTheme);
   preferenceStorage.setItem("theme", newTheme);
-});
+}));
 
 /* Internationalization */
 const translations = {
@@ -348,6 +348,14 @@ const io = new IntersectionObserver(
 revealEls.forEach((el) => io.observe(el));
 
 const trainingData = {
+  "ansible-devoteam": {
+    title: "Ansible Automation Training — Devoteam",
+    meta: "Devoteam · 14-hour course · 4 × 3.5h sessions · Nov 16–26, 2026",
+    desc: "Four hands-on sessions led by Julien Louveau from Devoteam, twice a week over two weeks, as part of my BTS Cloud Computing program at LGK. We built a complete multi-tier infrastructure as code: an inventory of four VMs, a common baseline role, a PostgreSQL database role, a web application role (Nginx + Gunicorn/Flask guestbook), and an HAProxy load balancer role. We worked with group_vars, Ansible Vault for secrets, Jinja2 templates, handlers, tags and a teardown playbook, and finished with an end-to-end verification play that proves traffic is really distributed across all web servers.",
+    skills: ["Ansible", "Playbooks & Roles", "Ansible Vault", "Jinja2 Templates", "Inventory & group_vars", "PostgreSQL", "Nginx + HAProxy", "Idempotency"],
+    takeaway: "One command can rebuild an entire stack identically. Roles keep the code organised, Vault keeps secrets safe — and the verification play taught me that automation is only finished when it proves its own result.",
+    img: "./assets/img/ansible-logo.svg"
+  },
   "project-management-reboost": {
     title: "Project Management & IT Worklife — Jamey Jaden Jager",
     meta: "10-hour session · Intro Worklife (2h) + Project Management (8h) · May–June 2026",
@@ -597,19 +605,34 @@ if (trainingMoreBtn && collapsibleTrainingRows.length > 0) {
 
 /* Buildless project explorer: all cards and destinations also exist in HTML. */
 const projectFilters = document.querySelector(".project-filters");
+const workGrid = document.getElementById("workGrid");
 const workCards = [...document.querySelectorAll(".work-card")];
 const filterButtons = [...document.querySelectorAll("[data-filter]")];
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let filterAnimations = [];
 const filterWork = filter => {
-  let count = 0;
-  workCards.forEach(card => {
+  if (!workGrid || workGrid.dataset.view === filter) return;
+  filterAnimations.forEach(animation => animation.cancel());
+  filterAnimations = [];
+  workGrid.dataset.view = filter;
+  const matches = workCards.filter(card => {
     const visible = filter === "all" || (filter === "featured" && card.dataset.featured === "true") || card.dataset.group === filter || card.dataset.year.toLowerCase() === filter || card.dataset.status === filter;
     card.hidden = !visible;
-    if (visible) count++;
+    return visible;
   });
   filterButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.filter === filter)));
   const counter = document.getElementById("projectCount");
-  if (counter) counter.textContent = count;
+  if (counter) counter.textContent = matches.length;
+  if (!reducedMotion.matches && typeof workGrid.animate === "function") {
+    filterAnimations = matches.slice(0, 6).map((card, index) => card.animate(
+      [{ opacity: .68, transform: "translateY(7px)" }, { opacity: 1, transform: "none" }],
+      { duration: 230, delay: index * 24, easing: "cubic-bezier(.2,.75,.3,1)", fill: "backwards" }
+    ));
+  }
 };
+reducedMotion.addEventListener("change", event => {
+  if (event.matches) filterAnimations.forEach(animation => animation.cancel());
+});
 if (projectFilters) {
   projectFilters.hidden = false;
   filterButtons.forEach(button => button.addEventListener("click", () => filterWork(button.dataset.filter)));

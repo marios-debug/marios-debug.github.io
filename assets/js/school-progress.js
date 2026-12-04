@@ -121,6 +121,72 @@ Object.assign(projectData, {
       highlights: ["Two-host scope agreed", "Inventory and monitoring matrix drafted", "Positive and negative test criteria defined", "Eight test scenarios planned; none executed yet"],
       specs: [{ label: "Phase", value: "Planning as of 22 October 2026" }, { label: "Targets", value: "Two standalone Proxmox hosts" }, { label: "Next milestone", value: "First verified metric" }]
     }
+  },
+  poscheckout: {
+    title: "Snack Shop POS — Windows 7 Till & Receipt Printing",
+    category: "Client project · Point of sale",
+    overview: "A complete checkout station for a real snack shop: a touch till on the shop's old Windows 7 PC, a SAM4S thermal printer with 80 mm receipts and a cash drawer — fully offline, no internet required.",
+    objectives: "Give the shop a reliable till on the hardware it already owns: fast product buttons, staff PINs, cash payment with change, receipts with automatic cutting, and simple reports.",
+    tech: "React checkout UI inside Electron 22 (the last version that runs on Windows 7), local SQLite storage with recovery files, scrypt-hashed staff PINs with lockout, and a compact native ESC/POS receipt path so the legacy SAM4S driver cannot flatten the layout. Delivered as a combined 32/64-bit installer.",
+    results: "Five installer releases delivered (0.1.0 → 0.1.4, August–September 2026). The till runs the shop's real 60-product catalog, prints cut 80 mm receipts on the SAM4S GIANT-100D, and passed a written acceptance checklist on the actual till PC — the photo shows it live in the shop, with the client name blurred. Client name and source code remain private.",
+    tags: ["Electron", "React", "SQLite", "ESC/POS", "Windows 7", "TypeScript"],
+    img: "./assets/img/covers/poscheckout.webp",
+    details: {
+      role: "Design, build, printer integration and on-site testing",
+      team: "Solo client project",
+      timeline: "2026 · August–September releases",
+      duration: "Iterative client work · 5 releases",
+      context: "The shop's till PC runs Windows 7, which modern software no longer supports. The goal was a modern, touch-friendly checkout without replacing the hardware.",
+      outcome: "A frameless full-screen till that starts on the old PC, takes payment, prints cut 80 mm receipts and keeps working with no internet connection at all.",
+      challenges: "Windows 7 support meant pinning Electron to version 22 and writing a compact native ESC/POS receipt so the legacy print driver could not flatten the layout. The old graphics hardware also required disabling expensive visual effects.",
+      lessonsLearned: "Real constraints — an old OS, a legacy printer, no internet — shape the design more than features do. A written acceptance checklist run with the real printer caught issues no emulator would show.",
+      futureWork: "Optional cash-drawer control, and a migration path to a supported OS if the shop replaces the till PC.",
+      highlights: ["Runs fully offline on Windows 7", "Native ESC/POS receipts with automatic cutting", "Staff PINs with scrypt hashing and lockout", "Automatic sales retention and database compaction", "32/64-bit installer · five releases"],
+      specs: [{ label: "Stack", value: "Electron 22 · React · TypeScript" }, { label: "Data", value: "Local SQLite with recovery files" }, { label: "Station", value: "SAM4S till PC · GIANT-100D printer · cash drawer" }, { label: "Evidence level", value: "Private client code; releases delivered" }],
+      gallery: ["./assets/img/projects/poscheckout/pos-till-setup.jpg"]
+    }
+  },
+  restomenu: {
+    title: "Restaurant Website & Digital Menu Board",
+    category: "Client work · Web design",
+    overview: "Two web builds for a local snack restaurant: a trilingual showcase website with the full menu, delivery links and a family-history page — live in production — and a full-screen animated menu board for the screen inside the shop.",
+    objectives: "Give the restaurant a professional online presence customers actually use: the menu with prices in French, German and English, direct links to the delivery platforms, and a display board that shows the sandwich menu on the shop's screen.",
+    tech: "The website is a hand-built static site — no framework, no backend — with a language switcher, food-photo dialogs, a trilingual family-history page and hardened security headers (CSP, no-referrer, permissions policy), deployed on Vercel. The in-shop TV board is designed in Menu Studio, my own menu-design studio app, and plays on the shop's TVs through a published live display link — rotating pages, flame effects, a supplements ticker, and updates within seconds of each publish.",
+    results: "The showcase site is live in production and passed a full verification pass: every menu item in all three languages, mobile and desktop layouts, food-photo dialogs and ordering links — with the security headers confirmed in the production HTTP response. The menu board runs live on the shop's TVs from the published link. The site currently lives on a free vercel.app address; a custom domain has not been bought yet.",
+    tags: ["Static site", "React", "Vite", "Trilingual FR/DE/EN", "Vercel"],
+    img: "./assets/img/covers/restomenu.webp",
+    evidence: [{ label: "View the live restaurant site", url: "https://restaurant-les-freres-esch.vercel.app/", kind: "Production website" }],
+    details: {
+      role: "Design, build, content and deployment — solo",
+      team: "Solo client project",
+      timeline: "2026 · Live since November 2026",
+      duration: "Iterative client work",
+      context: "A local snack restaurant needed a professional web presence: a site customers can read in their language with direct delivery links — and a menu screen for inside the shop.",
+      outcome: "A fast static site in production on Vercel, plus a full-screen menu board build, both verified item by item.",
+      challenges: "Keeping one design trilingual (FR/DE/EN) without a framework, getting the security headers right on a static host, and keeping the TV board readable from across the counter.",
+      lessonsLearned: "Static sites can still be rigorous: verify every language, every breakpoint and the actual HTTP headers in production. A published live link makes updating the in-shop screen a fifteen-second job.",
+      futureWork: "Buy a custom domain for the restaurant, keep menu prices in sync with the delivery platforms, and add seasonal menu variants to the board.",
+      highlights: [
+        "Live production site on Vercel",
+        "68 menu items in FR / DE / EN",
+        "Food-photo dialogs and four delivery-platform links",
+        "Trilingual family-history page",
+        "Security headers verified in the production response",
+        "TV menu board live in the shop via Menu Studio"
+      ],
+      specs: [
+        { label: "Website", value: "Hand-built static site · Vercel" },
+        { label: "Menu", value: "68 items · 7 categories · FR/DE/EN" },
+        { label: "Board", value: "Menu Studio TV 16:9 · live display link" },
+        { label: "Domain", value: "vercel.app address · custom domain not bought yet" },
+        { label: "Evidence", value: "Live URL · screenshots on this page" }
+      ],
+      gallery: [
+        "./assets/img/projects/restomenu/resto-site.jpg",
+        "./assets/img/projects/restomenu/resto-carte.jpg",
+        "./assets/img/projects/restomenu/resto-board.jpg"
+      ]
+    }
   }
 });
 
@@ -145,6 +211,8 @@ const portfolioEntries = [
   { id: "terraformazure", group: "cloud", year: "BCLC1", status: "source", title: "Azure Infrastructure with Terraform", summary: "Networking and a Linux web-server VM described as resources, variables and outputs.", proof: "Inspectable Terraform excerpt" },
   { id: "serverdashboard", group: "code", year: "BCLC1", status: "source", title: "Python Server Monitoring Dashboard", summary: "A Python metrics client with readable units, request-error handling and a bounded history.", proof: "Inspectable Python source" },
   { id: "minicflaz104", group: "cloud", year: "BCLC1", status: "documented", title: "MiniCFL — Azure Train Simulator", summary: "A team train-simulator project. My role: the VNet, security groups and private PostgreSQL VM.", proof: "Architecture & simulator images", featured: true },
+  { id: "poscheckout", group: "personal", year: "2026", status: "documented", title: "Snack Shop POS — Windows 7 Till & Receipt Printing", summary: "A real client checkout station: touch till on an old Windows 7 PC, thermal receipt printing and a cash drawer — fully offline.", proof: "Setup photo · 5 releases · checklist" },
+  { id: "restomenu", group: "personal", year: "Personal", status: "documented", title: "Restaurant Website & Digital Menu Board", summary: "Live trilingual website for a snack restaurant plus the animated TV menu board inside the shop — 68 items, delivery links, verified in production.", proof: "Live site · custom domain pending" },
   { id: "lab8", group: "infrastructure", year: "BCLC1", status: "documented", title: "Windows Server VPN & DirectAccess", summary: "VPN and DirectAccess in a documented Windows Server lab with AD DS and supporting network services.", proof: "Lab documentation · PDF" },
   { id: "linuxloganalyser", group: "code", year: "BCLC1", status: "documented", title: "Linux Log Analyser", summary: "Python and regex for structured Linux syslog analysis, statistics and suspicious-activity checks.", proof: "Project document · PDF" },
   { id: "grademanagement", group: "code", year: "BCLC1", status: "documented", title: "Grade Management System", summary: "A course project around role-based access for students, professors and administrators.", proof: "Planning document · PDF" },
@@ -152,8 +220,8 @@ const portfolioEntries = [
   { id: "pif", group: "industrial", year: "2024–2025", status: "documented", title: "Smart Coffee Fermentation System", summary: "Sensor integration and automation control, with the customer documentation that makes a system maintainable.", proof: "Customer documentation · PDF" },
   { id: "erasmus", group: "industrial", year: "Erasmus+", status: "documented", title: "Erasmus+ — Autonomous Car", summary: "An autonomous-car team challenge at Carl Benz Schule, combining modelling, Arduino and communication.", proof: "Project photos" },
   { id: "openclaw", group: "personal", year: "Personal", status: "ongoing", title: "OpenClaw — Home AI Agent Lab", summary: "An ongoing home VM experiment with agent skills, Telegram and a language-model backend.", proof: "Project notes" },
-  { id: "homelab", group: "personal", year: "Personal", status: "ongoing", title: "Secure Family Private Cloud + Learning Lab", summary: "An ongoing private-cloud project for family storage, backups and isolated experiments.", proof: "Project proposal · PDF" },
-  { id: "autovault", group: "personal", year: "Personal", status: "ongoing", title: "AutoVault — Used-Car Marketplace", summary: "An ongoing React and TypeScript marketplace project exploring inventory, admin tools and multilingual UX.", proof: "Project notes" },
+  { id: "homelab", group: "personal", year: "Personal", status: "ongoing", title: "Secure Family Private Cloud + Learning Lab", summary: "A budget private cloud: an old MacBook as a 24/7 Debian + Docker server on an isolated lab network, reached only through Tailscale.", proof: "Guides & compose files · network live" },
+  { id: "autovault", group: "personal", year: "Personal", status: "documented", title: "AutoVault — Used-Car Marketplace", summary: "A finished React and TypeScript marketplace for the Luxembourg market: inventory, admin tools and multilingual UX.", proof: "Feature-complete · deployment next" },
   { id: "rejectiongym", group: "personal", year: "Personal", status: "ongoing", title: "RejectionGym — Challenge & Progress Platform", summary: "An application project exploring daily challenges, progress tracking and proof uploads.", proof: "Project document · PDF" },
   { id: "portfolio", group: "personal", year: "2026", status: "ongoing", title: "Portfolio Website — GitHub Pages", summary: "A buildless GitHub Pages site connecting capabilities to case studies and school progress.", proof: "Public GitHub repository" }
 ];
@@ -220,6 +288,14 @@ const projectCovers = {
     "path": "./assets/img/covers/autovault.svg",
     "alt": "Complete AutoVault wordmark on a black background",
     "presentation": "brand"
+  },
+  "poscheckout": {
+    "path": "./assets/img/covers/poscheckout.webp",
+    "alt": "Illustrated project poster showing a checkout till with product buttons, a receipt printer and a desktop PC"
+  },
+  "restomenu": {
+    "path": "./assets/img/covers/restomenu.webp",
+    "alt": "Full-screen bilingual restaurant menu board with sandwich photos over an animated fire background"
   }
 };
 Object.entries(projectCovers).forEach(([id, cover]) => {
@@ -249,7 +325,7 @@ const portfolioTranslations = {
     "rail.hardware": "Physical systems", "rail.network": "Connected systems", "rail.cloud": "Cloud infrastructure",
     "rail.hardwareNote": "Electrical · PLC · HMI", "rail.networkNote": "Networking · servers · storage", "rail.cloudNote": "Azure · AWS · automation",
     "projects.title": "The work behind the skills", "projects.intro": "A selection of labs, builds and technical decisions. Open a case study to see my role, the result and the evidence.",
-    "projects.note": "Technical case studies and original evidence are in English.", "filter.featured": "Selected", "filter.all": "All work", "filter.cloud": "Cloud", "filter.infrastructure": "Systems & networks", "filter.code": "Code & automation", "filter.industrial": "Industrial", "filter.personal": "Personal labs", "filter.ongoing": "In progress",
+    "projects.note": "Technical case studies and original evidence are in English.", "filter.featured": "Selected", "filter.all": "All work", "filter.cloud": "Cloud", "filter.infrastructure": "Systems & networks", "filter.code": "Code & automation", "filter.industrial": "Industrial", "filter.personal": "Personal projects", "filter.ongoing": "In progress", "filter.show": "Show", "filter.topic": "Topic", "filter.year": "Year",
     "status.documented": "Documented", "status.source": "Source available", "status.research": "Research", "status.planning": "Planning", "status.ongoing": "In progress",
     "projects.caseStudy": "Read case study", "projects.showing": "projects shown", "skills.title": "What I can bring to a team", "skills.intro": "Practical skills with work you can inspect. My second year is adding depth in automation, public cloud and operations.",
     "skill.systems": "Build & maintain", "skill.systemsText": "Proxmox, Windows Server, Linux and shared storage. I care about the recovery path as much as the initial setup.",
@@ -263,6 +339,7 @@ const portfolioTranslations = {
     "journey.view": "Explore second-year work", "journey.plan": "Read the current plan", "journey.date": "Progress reviewed · 22 October 2026",
     "about.title": "The person behind the projects", "about.backgroundText": "Before the cloud, there were cables, control cabinets and PLCs. I trained as an industrial electrician, then specialised in Smart Technologies. Now, in my second year of BTS Cloud Computing at Lycée Guillaume Kroll, I’m applying the same careful troubleshooting to networks, servers and cloud infrastructure.",
     "about.approachText": "Understand the system. Make one change. Check the result. Write down what worked — and what didn’t. My industrial background taught me that someone else has to maintain what I build.",
+    "about.howIWork": "How I work", "about.chip.teamwork": "Teamwork", "about.chip.adaptability": "Adaptability", "about.chip.detail": "Attention to detail", "about.chip.organized": "Organized & documentation-minded", "about.chip.curiosity": "Curious, fast learner",
     "education.current": "Current · BCLC2 / second year", "contact.title": "Let’s build something that holds up.", "contact.text": "Looking for a curious, practical junior teammate? I’m open to internships and opportunities in cloud infrastructure, systems administration and networking in Luxembourg.", "contact.sayHello": "Start a conversation", "contact.email": "Or write to me directly", "contact.cv": "View CV · EN / FR", "cv.download": "View CV"
   },
   fr: {
@@ -274,7 +351,7 @@ const portfolioTranslations = {
     "rail.hardware": "Systèmes physiques", "rail.network": "Systèmes connectés", "rail.cloud": "Infrastructure cloud",
     "rail.hardwareNote": "Électricité · PLC · IHM", "rail.networkNote": "Réseaux · serveurs · stockage", "rail.cloudNote": "Azure · AWS · automatisation",
     "projects.title": "Les projets derrière les compétences", "projects.intro": "Des labs, des réalisations et des choix techniques. Chaque étude présente mon rôle, les résultats et les éléments à consulter.",
-    "projects.note": "Les études techniques et les documents originaux sont en anglais.", "filter.featured": "Sélection", "filter.all": "Tous les projets", "filter.cloud": "Cloud", "filter.infrastructure": "Systèmes et réseaux", "filter.code": "Code et automatisation", "filter.industrial": "Industrie", "filter.personal": "Labs personnels", "filter.ongoing": "En cours",
+    "projects.note": "Les études techniques et les documents originaux sont en anglais.", "filter.featured": "Sélection", "filter.all": "Tous les projets", "filter.cloud": "Cloud", "filter.infrastructure": "Systèmes et réseaux", "filter.code": "Code et automatisation", "filter.industrial": "Industrie", "filter.personal": "Projets personnels", "filter.ongoing": "En cours", "filter.show": "Afficher", "filter.topic": "Thème", "filter.year": "Année",
     "status.documented": "Documenté", "status.source": "Code disponible", "status.research": "Recherche", "status.planning": "Planification", "status.ongoing": "En cours",
     "projects.caseStudy": "Lire l’étude", "projects.showing": "projets affichés", "skills.title": "Ce que je peux apporter à une équipe", "skills.intro": "Des compétences pratiques appuyées par des réalisations consultables. Ma deuxième année approfondit l’automatisation, le cloud public et les opérations.",
     "skill.systems": "Construire et maintenir", "skill.systemsText": "Proxmox, Windows Server, Linux et stockage partagé. La restauration compte autant que l’installation.",
@@ -288,6 +365,7 @@ const portfolioTranslations = {
     "journey.view": "Voir les travaux de deuxième année", "journey.plan": "Lire le plan actuel", "journey.date": "Progression vérifiée · 22 octobre 2026",
     "about.title": "La personne derrière les projets", "about.backgroundText": "Avant le cloud, il y avait les câbles, les armoires électriques et les automates. Formé comme électricien industriel puis en Smart Technologies, je suis maintenant en deuxième année du BTS Cloud Computing au Lycée Guillaume Kroll. J’applique la même rigueur aux réseaux, aux serveurs et au cloud.",
     "about.approachText": "Comprendre le système. Faire un changement. Vérifier le résultat. Noter ce qui fonctionne et ce qui échoue. Mon parcours industriel m’a appris que quelqu’un d’autre devra maintenir ce que je construis.",
+    "about.howIWork": "Ma façon de travailler", "about.chip.teamwork": "Esprit d’équipe", "about.chip.adaptability": "Adaptabilité", "about.chip.detail": "Souci du détail", "about.chip.organized": "Organisé, documentation soignée", "about.chip.curiosity": "Curieux, apprentissage rapide",
     "education.current": "Actuellement · BCLC2 / deuxième année", "contact.title": "Construisons quelque chose de solide.", "contact.text": "Vous cherchez un collègue junior curieux et pratique ? Je suis ouvert aux stages et aux opportunités en infrastructure cloud, administration système et réseaux au Luxembourg.", "contact.sayHello": "Prendre contact", "contact.email": "Ou écrivez-moi directement", "contact.cv": "Voir le CV · EN / FR", "cv.download": "Voir le CV"
   },
   de: {
@@ -299,7 +377,7 @@ const portfolioTranslations = {
     "rail.hardware": "Physische Systeme", "rail.network": "Vernetzte Systeme", "rail.cloud": "Cloud-Infrastruktur",
     "rail.hardwareNote": "Elektrotechnik · SPS · HMI", "rail.networkNote": "Netzwerke · Server · Speicher", "rail.cloudNote": "Azure · AWS · Automatisierung",
     "projects.title": "Die Arbeit hinter den Kompetenzen", "projects.intro": "Labs, Projekte und technische Entscheidungen. Jede Fallstudie zeigt meine Rolle, das Ergebnis und die Belege.",
-    "projects.note": "Technische Fallstudien und Originalbelege sind auf Englisch.", "filter.featured": "Auswahl", "filter.all": "Alle Projekte", "filter.cloud": "Cloud", "filter.infrastructure": "Systeme & Netzwerke", "filter.code": "Code & Automatisierung", "filter.industrial": "Industrie", "filter.personal": "Eigene Labs", "filter.ongoing": "In Arbeit",
+    "projects.note": "Technische Fallstudien und Originalbelege sind auf Englisch.", "filter.featured": "Auswahl", "filter.all": "Alle Projekte", "filter.cloud": "Cloud", "filter.infrastructure": "Systeme & Netzwerke", "filter.code": "Code & Automatisierung", "filter.industrial": "Industrie", "filter.personal": "Eigene Projekte", "filter.ongoing": "In Arbeit", "filter.show": "Anzeigen", "filter.topic": "Thema", "filter.year": "Jahr",
     "status.documented": "Dokumentiert", "status.source": "Quellcode verfügbar", "status.research": "Recherche", "status.planning": "Planung", "status.ongoing": "In Arbeit",
     "projects.caseStudy": "Fallstudie lesen", "projects.showing": "Projekte angezeigt", "skills.title": "Was ich in ein Team einbringe", "skills.intro": "Praktische Kompetenzen mit einsehbaren Arbeiten. Mein zweites Jahr vertieft Automatisierung, Public Cloud und IT-Betrieb.",
     "skill.systems": "Aufbauen & betreiben", "skill.systemsText": "Proxmox, Windows Server, Linux und gemeinsamer Speicher. Die Wiederherstellung zählt für mich genauso wie die Einrichtung.",
@@ -313,6 +391,7 @@ const portfolioTranslations = {
     "journey.view": "Arbeiten aus dem zweiten Jahr", "journey.plan": "Aktuellen Plan lesen", "journey.date": "Fortschritt geprüft · 22. Oktober 2026",
     "about.title": "Die Person hinter den Projekten", "about.backgroundText": "Vor der Cloud kamen Kabel, Schaltschränke und SPS. Nach meiner Ausbildung zum Industrieelektriker spezialisierte ich mich auf Smart Technologies. Jetzt bin ich im zweiten Jahr des BTS Cloud Computing am Lycée Guillaume Kroll und wende dieselbe Sorgfalt auf Netzwerke, Server und Cloud an.",
     "about.approachText": "Das System verstehen. Eine Änderung machen. Das Ergebnis prüfen. Aufschreiben, was funktioniert hat und was nicht. Aus der Industrie weiß ich: Jemand anderes muss meine Systeme später warten können.",
+    "about.howIWork": "So arbeite ich", "about.chip.teamwork": "Teamfähigkeit", "about.chip.adaptability": "Anpassungsfähigkeit", "about.chip.detail": "Auge fürs Detail", "about.chip.organized": "Organisiert, saubere Dokumentation", "about.chip.curiosity": "Neugierig und schnell lernend",
     "education.current": "Aktuell · BCLC2 / zweites Jahr", "contact.title": "Lassen Sie uns etwas Solides bauen.", "contact.text": "Sie suchen einen neugierigen, praktisch orientierten Berufseinsteiger? Ich bin offen für Praktika und Möglichkeiten in Cloud-Infrastruktur, Systemadministration und Netzwerken in Luxemburg.", "contact.sayHello": "Kontakt aufnehmen", "contact.email": "Oder schreiben Sie mir direkt", "contact.cv": "Lebenslauf · EN / FR", "cv.download": "Lebenslauf ansehen"
   }
 };
