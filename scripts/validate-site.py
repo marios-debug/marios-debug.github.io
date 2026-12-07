@@ -10,7 +10,8 @@ errors = []
 class Document(HTMLParser):
     def __init__(self, path):
         super().__init__(convert_charrefs=True)
-        self.path, self.ids, self.links, self.project_ids = path, set(), [], set()
+        self.path, self.ids, self.links = path, set(), []
+        self.base = path.parent
         self.stack = []
         self.void = {'area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'}
         self.feed(path.read_text(encoding='utf-8'))
@@ -24,8 +25,11 @@ class Document(HTMLParser):
             if a['id'] in self.ids:
                 errors.append(f'{self.path.name}: duplicate id {a["id"]}')
             self.ids.add(a['id'])
-        for key in ('href', 'src'):
-            if a.get(key): self.links.append(a[key])
+        if tag == 'base':
+            self.base = (self.path.parent / a['href']).resolve()
+        else:
+            for key in ('href', 'src'):
+                if a.get(key): self.links.append(a[key])
         if a.get('target') == '_blank' and not ({'noopener','noreferrer'} & set(a.get('rel','').split())):
             errors.append(f'{self.path.name}: new tab missing rel: {a.get("href")}')
     def handle_startendtag(self, tag, attributes):
@@ -37,15 +41,20 @@ class Document(HTMLParser):
             errors.append(f'{self.path.name}: unexpected closing {tag}; current {self.stack[-3:]}')
         else: self.stack.pop()
 
-documents = {p.name: Document(p) for p in root.glob('*.html')}
+routes = subprocess.run([sys.executable, str(root/'scripts/generate-routes.py'), '--check'], cwd=root)
+if routes.returncode: errors.append('Clean route indexes are missing or stale.')
+paths = [*root.glob('*.html'), *root.glob('*/index.html'), *root.glob('projects/*/index.html')]
+documents = {p.resolve(): Document(p.resolve()) for p in paths}
 for document in documents.values():
     for link in document.links:
         parts = urlsplit(link)
         if parts.scheme or parts.netloc: continue
-        target = (document.path.parent / unquote(parts.path)).resolve() if parts.path else document.path
-        if not target.exists(): errors.append(f'{document.path.name}: missing local target {link}')
-        if parts.fragment and target.name in documents and parts.fragment not in documents[target.name].ids:
-            errors.append(f'{document.path.name}: missing anchor {link}')
+        target = (document.base / unquote(parts.path)).resolve() if parts.path else document.path
+        if target.is_dir(): target = target / 'index.html'
+        label = document.path.relative_to(root)
+        if not target.exists(): errors.append(f'{label}: missing local target {link}')
+        if parts.fragment and target in documents and parts.fragment not in documents[target].ids:
+            errors.append(f'{label}: missing anchor {link}')
 
 # Node can parse the browser scripts and inspect the shared project catalogue.
 node = sys.argv[1] if len(sys.argv) > 1 else 'node'
@@ -69,7 +78,9 @@ else:
     if len([e for e in entries if e.get('featured')]) != 4: errors.append('Expected four selected projects (VIRCL, AWS EC2, NAS, MiniCFL)')
     home = (root/'index.html').read_text(encoding='utf-8')
     for entry in entries:
-        if f'project.html?id={entry["id"]}' not in home: errors.append(f'Project is not reachable: {entry["id"]}')
+        route = f'projects/{entry["id"]}/'
+        if f'href="./{route}"' not in home or not (root/route/'index.html').is_file():
+            errors.append(f'Project is not reachable: {entry["id"]}')
         p = projects[entry['id']]
         for url in [p.get('img'), p.get('pdf')] + [x['url'] for x in p.get('evidence', [])] + p.get('details', {}).get('gallery', []):
             if url and not urlsplit(url).scheme and not (root/unquote(url)).exists(): errors.append(f'{entry["id"]}: missing evidence {url}')

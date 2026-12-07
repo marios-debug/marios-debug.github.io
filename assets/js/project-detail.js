@@ -1,7 +1,7 @@
 (() => {
-  const params = new URLSearchParams(window.location.search);
-  const id = params.get("id");
+  const id = document.body.dataset.projectId ?? new URLSearchParams(window.location.search).get("id");
   const data = id ? getProjectById(id) : null;
+  const projectsHref = escapeHtml(sitePage("projects/"));
 
   const yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = new Date().getFullYear();
@@ -64,7 +64,7 @@
   function renderActions(projectId, pdf, evidence = []) {
     const container = document.getElementById("projectActions");
     if (!container) return;
-    const back = `<a class="btn btn-ghost" href="./index.html#projects">← All projects</a>`;
+    const back = `<a class="btn btn-ghost" href="${projectsHref}">← All projects</a>`;
     const download = pdf
       ? `<a class="btn btn-primary" href="${pdf}" target="_blank" rel="noopener" download>Download PDF</a>`
       : "";
@@ -124,7 +124,7 @@
       items.push(`<li><a href="${pdf}" target="_blank" rel="noopener" download>Download documentation (PDF)</a></li>`);
     }
     evidence.forEach(item => items.push(`<li><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.label)} ↗</a></li>`));
-    items.push(`<li><a href="./index.html#projects">Back to all projects</a></li>`);
+    items.push(`<li><a href="${projectsHref}">Back to all projects</a></li>`);
     if (!items.length) return;
     list.innerHTML = items.join("");
     card.hidden = false;
@@ -134,8 +134,9 @@
     const box = document.getElementById("projectEvidence");
     const meta = project.portfolio;
     if (!box || !meta) return;
-    const status = { documented: "Documented work", source: "Source available", research: "Research & presentation", planning: "Planning — implementation pending", ongoing: "In progress" }[meta.status];
+    const status = { finished: "Finished", documented: "Documented work", source: "Source available", research: "Research & presentation", planning: "Planning — implementation pending", ongoing: "In progress" }[meta.status];
     const note = {
+      finished: "The project scope is complete. The case study records what was built, what was tested and what remains experimental.",
       documented: "Explore the linked report, images or coursework, together with my role and the concrete project results below.",
       source: "Inspectable coursework source. Deployment verification is a next step.",
       research: "Research and technical communication, supported by an authored presentation. Practical deployment is a future step.",
@@ -253,7 +254,7 @@
       <section class="project-not-found">
         <h1>Project not found</h1>
         <p>The project you are looking for does not exist or the link is incorrect.</p>
-        <a class="btn btn-primary" href="./index.html#projects">View all projects</a>
+        <a class="btn btn-primary" href="${projectsHref}">View all projects</a>
       </section>
     `;
   }

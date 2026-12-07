@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="assets/css/portfolio.css" />
   <script defer src="assets/js/projects-data.js"></script>
   <script defer src="assets/js/school-progress.js"></script>
+  <script defer src="assets/js/site-paths.js"></script>
   <script defer src="assets/js/project-detail.js"></script>
 </head>
 
@@ -26,11 +27,11 @@
   <header class="project-header">
     <div class="container">
       <nav class="nav" aria-label="Project page navigation">
-        <a class="brand" href="./index.html#top" aria-label="Back to portfolio home">
+        <a class="brand" href="./" aria-label="Back to portfolio home">
           <span class="dot" aria-hidden="true"></span>
           <span>MS.</span>
         </a>
-        <a class="btn btn-ghost project-back" href="./index.html#projects" aria-label="Back to all projects">
+        <a class="btn btn-ghost project-back" href="./projects/" aria-label="Back to all projects">
           ← Back to portfolio
         </a>
       </nav>
@@ -38,7 +39,7 @@
   </header>
 
   <main id="main">
-    <noscript><p class="container">Case studies use JavaScript to load their content. You can also <a href="index.html#projects">browse the portfolio</a> or <a href="https://github.com/marios-debug/marios-debug.github.io/tree/main/assets/downloads">view the original documents on GitHub</a>.</p></noscript>
+    <noscript><p class="container">Case studies use JavaScript to load their content. You can also <a href="./projects/">browse the portfolio</a> or <a href="https://github.com/marios-debug/marios-debug.github.io/tree/main/assets/downloads">view the original documents on GitHub</a>.</p></noscript>
     <section class="project-hero" id="projectHero">
       <div class="container">
         <div class="project-hero-grid">
@@ -132,9 +133,9 @@
   <footer>
     <div class="container">
       <div class="footer-nav">
-        <a href="./index.html#projects">All projects</a>
-        <a href="./index.html#contact">Get in touch</a>
-        <a href="#projectHero">Back to top</a>
+        <a href="./projects/">All projects</a>
+        <a href="./contact/">Get in touch</a>
+        <a href="#projectHero" data-scroll-top>Back to top</a>
       </div>
       <div class="footer-copy">
         © <span id="year"></span> Marios M. Sarkis · Designed &amp; Built with Care

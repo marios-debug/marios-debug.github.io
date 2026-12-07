@@ -269,6 +269,60 @@ const setLanguage = (lang) => {
   document.documentElement.lang = lang;
 };
 
+/* Short section descriptions stay out of the layout until requested. */
+let openSectionHint;
+const closeSectionHint = () => {
+  if (openSectionHint) openSectionHint.hidden = true;
+  openSectionHint = null;
+};
+
+document.querySelectorAll("[data-section-info]").forEach(section => {
+  const label = section.querySelector(".chapter .num");
+  if (!label) return;
+  const row = document.createElement("div");
+  row.className = "section-label-row";
+  const icon = document.createElement("button");
+  icon.type = "button";
+  icon.className = "section-info-button";
+  icon.textContent = "i";
+  icon.dataset.i18n = "info.label";
+  icon.dataset.i18nAttr = "aria-label";
+  icon.setAttribute("aria-label", "About this section");
+  const hint = document.createElement("p");
+  hint.className = "section-info-hint";
+  hint.id = `${section.id}-section-info`;
+  hint.dataset.i18n = section.dataset.sectionInfo;
+  hint.setAttribute("role", "tooltip");
+  hint.hidden = true;
+  icon.setAttribute("aria-describedby", hint.id);
+  label.before(row);
+  row.append(label, icon, hint);
+
+  const show = () => {
+    if (openSectionHint === hint) return;
+    closeSectionHint();
+    hint.hidden = false;
+    openSectionHint = hint;
+  };
+  const close = () => { if (openSectionHint === hint) closeSectionHint(); };
+  icon.addEventListener("pointerenter", event => { if (event.pointerType === "mouse") show(); });
+  row.addEventListener("pointerleave", event => {
+    if (event.pointerType === "mouse" && !icon.matches(":focus-visible")) close();
+  });
+  icon.addEventListener("focus", () => { if (icon.matches(":focus-visible")) show(); });
+  icon.addEventListener("blur", close);
+  icon.addEventListener("click", event => {
+    if (event.pointerType === "mouse") return;
+    if (openSectionHint === hint) close(); else show();
+  });
+});
+document.addEventListener("pointerdown", event => {
+  if (openSectionHint && !openSectionHint.parentElement.contains(event.target)) closeSectionHint();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeSectionHint();
+});
+
 setLanguage(currentLang);
 
 document.querySelectorAll(".lang-btn").forEach((btn) => {
@@ -607,38 +661,97 @@ if (trainingMoreBtn && collapsibleTrainingRows.length > 0) {
 const projectFilters = document.querySelector(".project-filters");
 const workGrid = document.getElementById("workGrid");
 const workCards = [...document.querySelectorAll(".work-card")];
-const filterButtons = [...document.querySelectorAll("[data-filter]")];
+const filterGroups = [...document.querySelectorAll("[data-filter-group]")];
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const indicatorAnimations = new Map();
 let filterAnimations = [];
-const filterWork = filter => {
-  if (!workGrid || workGrid.dataset.view === filter) return;
+
+const activeFilter = group => group.querySelector('.filter-button[aria-pressed="true"]');
+const positionFilterIndicator = (group, animate = false) => {
+  const indicator = group.querySelector(".filter-indicator");
+  const active = activeFilter(group);
+  if (!indicator || !active) return;
+  const area = group.getBoundingClientRect();
+  const target = active.getBoundingClientRect();
+  if (!target.width || !target.height) return;
+  const frame = rect => ({
+    transform: `translate(${rect.left - area.left - group.clientLeft}px, ${rect.top - area.top - group.clientTop}px)`,
+    width: `${rect.width}px`,
+    height: `${rect.height}px`
+  });
+  const end = frame(target);
+  if (Object.entries(end).every(([key, value]) => indicator.style[key] === value)) return;
+  const start = group.classList.contains("has-indicator") && animate && !reducedMotion.matches
+    ? frame(indicator.getBoundingClientRect()) : null;
+  indicatorAnimations.get(group)?.cancel();
+  Object.assign(indicator.style, end);
+  group.classList.add("has-indicator");
+  if (start && start.width !== "0px" && typeof indicator.animate === "function") {
+    indicatorAnimations.set(group, indicator.animate([start, end], {
+      duration: 280, easing: "cubic-bezier(.2,.75,.3,1)"
+    }));
+  }
+};
+const renderFilteredWork = (animate = true) => {
+  if (!workGrid) return;
+  const { show, topic, year } = Object.fromEntries(filterGroups.map(group => [group.dataset.filterGroup, activeFilter(group)?.dataset.filter]));
   filterAnimations.forEach(animation => animation.cancel());
   filterAnimations = [];
-  workGrid.dataset.view = filter;
+  workGrid.dataset.view = show;
   const matches = workCards.filter(card => {
-    const visible = filter === "all" || (filter === "featured" && card.dataset.featured === "true") || card.dataset.group === filter || card.dataset.year.toLowerCase() === filter || card.dataset.status === filter;
+    const showMatches = show === "all" || (show === "featured" && card.dataset.featured === "true") || (show === "ongoing" && card.dataset.status === "ongoing");
+    const visible = showMatches && (topic === "all" || card.dataset.group === topic) && (year === "all" || card.dataset.year.toLowerCase() === year);
     card.hidden = !visible;
     return visible;
   });
-  filterButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.filter === filter)));
   const counter = document.getElementById("projectCount");
   if (counter) counter.textContent = matches.length;
-  if (!reducedMotion.matches && typeof workGrid.animate === "function") {
+  const empty = document.getElementById("workEmpty");
+  if (empty) empty.hidden = matches.length > 0;
+  if (animate && !reducedMotion.matches && typeof workGrid.animate === "function") {
     filterAnimations = matches.slice(0, 6).map((card, index) => card.animate(
       [{ opacity: .68, transform: "translateY(7px)" }, { opacity: 1, transform: "none" }],
       { duration: 230, delay: index * 24, easing: "cubic-bezier(.2,.75,.3,1)", fill: "backwards" }
     ));
   }
 };
+const selectFilter = button => {
+  const group = button?.closest("[data-filter-group]");
+  if (!group || activeFilter(group) === button) return false;
+  activeFilter(group)?.setAttribute("aria-pressed", "false");
+  button.setAttribute("aria-pressed", "true");
+  positionFilterIndicator(group, true);
+  return true;
+};
 reducedMotion.addEventListener("change", event => {
-  if (event.matches) filterAnimations.forEach(animation => animation.cancel());
+  if (!event.matches) return;
+  indicatorAnimations.forEach(animation => animation.cancel());
+  filterAnimations.forEach(animation => animation.cancel());
 });
 if (projectFilters) {
+  const syncIndicators = () => filterGroups.forEach(group => positionFilterIndicator(group));
   projectFilters.hidden = false;
-  filterButtons.forEach(button => button.addEventListener("click", () => filterWork(button.dataset.filter)));
-  document.querySelectorAll("[data-year-filter]").forEach(link => link.addEventListener("click", () => {
-    const filter = link.dataset.yearFilter.toLowerCase();
-    filterWork(filter);
-    filterButtons.find(button => button.dataset.filter === filter)?.focus({ preventScroll: true });
+  syncIndicators();
+  if ("ResizeObserver" in window) {
+    const filterLayout = new ResizeObserver(syncIndicators);
+    filterLayout.observe(projectFilters);
+    projectFilters.querySelectorAll(".filter-cluster, .filter-label, .filter-button")
+      .forEach(element => filterLayout.observe(element));
+  } else {
+    window.addEventListener("resize", syncIndicators);
+  }
+  projectFilters.querySelectorAll(".filter-button").forEach(button => button.addEventListener("click", () => {
+    if (selectFilter(button)) renderFilteredWork();
   }));
+  document.getElementById("resetFilters")?.addEventListener("click", () => {
+    const allWork = projectFilters.querySelector('[data-filter-group="show"] [data-filter="all"]');
+    projectFilters.querySelectorAll('[data-filter="all"]').forEach(selectFilter);
+    renderFilteredWork();
+    allWork?.focus();
+  });
+  const year = new URLSearchParams(location.search).get("year");
+  if (year === "bclc1" || year === "bclc2") {
+    const button = projectFilters.querySelector(`[data-filter-group="year"] [data-filter="${year}"]`);
+    if (selectFilter(button)) renderFilteredWork(false);
+  }
 }
